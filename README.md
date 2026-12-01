@@ -26,3 +26,4 @@ Hasil verifikasi yang sudah dijalankan tersedia di hasil-uji.txt. Untuk pengumpu
 Akses baca /api/books, detail, dan file bersifat publik. Perubahan data memakai Bearer token. PATCH JSON memperbarui data teks. Penggantian file memakai POST multipart dengan kolom teks _method bernilai PATCH dan kolom file cover.
 
 Daftar pinjaman dibatasi per akun. Buku yang masih terkait pinjaman menghasilkan 409 saat dihapus. Stok dikelola melalui CRUD buku.
+# praktikum-pekan-11
