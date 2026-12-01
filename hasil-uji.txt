@@ -1,0 +1,67 @@
+Pengujian kernel HTTP Laravel dengan PHP 8.5.12 dan SQLite sementara.
+MIME diperiksa dengan fileinfo dari isi file. Token disamarkan.
+
+
+   INFO  Preparing database.  
+
+  Creating migration table ............................................................................... 9.58ms DONE
+
+   INFO  Running migrations.  
+
+  0001_01_01_000000_create_users_table .................................................................. 18.85ms DONE
+  0001_01_01_000001_create_cache_table .................................................................. 10.33ms DONE
+  0001_01_01_000002_create_jobs_table ................................................................... 17.71ms DONE
+  2026_11_27_024202_create_personal_access_tokens_table ................................................. 11.76ms DONE
+  2026_11_27_030001_create_books_table ................................................................... 3.10ms DONE
+  2026_11_27_030002_create_loans_table ................................................................... 4.88ms DONE
+
+422 POST /api/auth/register | Registrasi tidak lengkap | {"message":"The name field is required. (and 2 more errors)","errors":{"name":["The name field is required."],"email":["The email field is required."],"password":["The password field is required."]}}
+201 POST /api/auth/register | Registrasi Budi | {"message":"Registrasi berhasil","user":{"id":1,"name":"Budi Praktikum","email":"budi@example.test"}}
+409 POST /api/auth/register | Email duplikat | {"message":"Email sudah terdaftar"}
+201 POST /api/auth/register | Registrasi Andi | {"message":"Registrasi berhasil","user":{"id":2,"name":"Andi Praktikum","email":"andi@example.test"}}
+401 POST /api/auth/login | Password salah | {"message":"Email atau password salah"}
+200 POST /api/auth/login | Login Budi | {"message":"Login berhasil","token_type":"Bearer","user":{"id":1,"name":"Budi Praktikum","email":"budi@example.test"}}
+200 POST /api/auth/login | Login Andi | {"message":"Login berhasil","token_type":"Bearer","user":{"id":2,"name":"Andi Praktikum","email":"andi@example.test"}}
+200 GET /api/auth/me | Profil | {"id":1,"name":"Budi Praktikum","email":"budi@example.test"}
+200 GET /api/books | Daftar publik | []
+401 POST /api/books | Tambah tanpa token | {"message":"Unauthenticated."}
+422 POST /api/books | Validasi input | {"message":"The stok field must be an integer.","errors":{"stok":["The stok field must be an integer."]}}
+422 POST /api/books | Format tidak diizinkan | {"message":"Format sampul harus JPG, JPEG, atau PNG.","errors":{"cover":["Format sampul harus JPG, JPEG, atau PNG."]}}
+422 POST /api/books | File melebihi batas | {"message":"Ukuran sampul maksimal 2 MB.","errors":{"cover":["Ukuran sampul maksimal 2 MB."]}}
+201 POST /api/books | Tambah tanpa file | {"judul":"Pemrograman Web","penulis":"Budi","penerbit":"Pustaka Kampus","tahun_terbit":2024,"stok":3,"updated_at":"2026-11-27T04:04:39.000000Z","created_at":"2026-11-27T04:04:39.000000Z","id":1,"cover_url":null}
+404 GET /api/books/1/cover | Tidak ada file | {"message":"Sampul tidak ditemukan"}
+201 POST /api/books | Tambah dengan file | {"judul":"Pemrograman Web","penulis":"Budi","penerbit":"Pustaka Kampus","tahun_terbit":2024,"stok":3,"updated_at":"2026-11-27T04:04:39.000000Z","created_at":"2026-11-27T04:04:39.000000Z","id":2,"cover_url":"http://localhost:8000/api/books/2/cover"}
+OK Respons memiliki URL publik dan menyembunyikan path.
+200 GET /api/books/2 | Detail publik | {"id":2,"judul":"Pemrograman Web","penulis":"Budi","penerbit":"Pustaka Kampus","tahun_terbit":2024,"stok":3,"created_at":"2026-11-27T04:04:39.000000Z","updated_at":"2026-11-27T04:04:39.000000Z","cover_url":"http://localhost:8000/api/books/2/cover"}
+200 GET /api/books/2/cover | Buka file tanpa token | binary 70 bytes
+OK Isi file publik sama dengan file yang dikirim.
+200 PATCH /api/books/2 | Ubah teks JSON | {"id":2,"judul":"Judul baru","penulis":"Budi","penerbit":"Pustaka Kampus","tahun_terbit":2024,"stok":3,"created_at":"2026-11-27T04:04:39.000000Z","updated_at":"2026-11-27T04:04:39.000000Z","cover_url":"http://localhost:8000/api/books/2/cover"}
+200 POST /api/books/2 | Ganti file via POST _method=PATCH | {"id":2,"judul":"Judul baru","penulis":"Budi","penerbit":"Pustaka Kampus","tahun_terbit":2024,"stok":3,"created_at":"2026-11-27T04:04:39.000000Z","updated_at":"2026-11-27T04:04:39.000000Z","cover_url":"http://localhost:8000/api/books/2/cover"}
+OK File lama dihapus dari disk setelah penggantian.
+OK File pengganti tersimpan pada disk private.
+401 GET /api/loans | Akses pinjaman tanpa token | {"message":"Unauthenticated."}
+422 POST /api/loans | Buku pinjaman tidak ada | {"message":"The selected book id is invalid.","errors":{"book_id":["The selected book id is invalid."]}}
+201 POST /api/loans | Tambah pinjaman | {"status":"Dipinjam","tanggal_kembali":null,"book_id":2,"tanggal_pinjam":"2026-11-15","user_id":1,"updated_at":"2026-11-27T04:04:40.000000Z","created_at":"2026-11-27T04:04:40.000000Z","id":1}
+OK Peminjaman memakai pemilik token dan status awal Dipinjam.
+200 GET /api/loans | Daftar pinjaman akun lain | []
+OK Daftar pinjaman hanya berisi milik akun aktif.
+200 GET /api/loans | Daftar pemilik | [{"id":1,"book_id":2,"user_id":1,"tanggal_pinjam":"2026-11-15","tanggal_kembali":null,"status":"Dipinjam","created_at":"2026-11-27T04:04:40.000000Z","updated_at":"2026-11-27T04:04:40.000000Z"}]
+200 GET /api/loans/1 | Detail pemilik | {"id":1,"book_id":2,"user_id":1,"tanggal_pinjam":"2026-11-15","tanggal_kembali":null,"status":"Dipinjam","created_at":"2026-11-27T04:04:40.000000Z","updated_at":"2026-11-27T04:04:40.000000Z"}
+403 GET /api/loans/1 | Detail milik orang lain | {"message":"Peminjaman ini milik pengguna lain."}
+403 PATCH /api/loans/1 | Ubah milik orang lain | {"message":"This action is unauthorized."}
+403 DELETE /api/loans/1 | Hapus milik orang lain | {"message":"Peminjaman ini milik pengguna lain."}
+422 PATCH /api/loans/1 | Validasi tanggal pembaruan | {"message":"Tanggal kembali harus sama dengan atau setelah tanggal pinjam.","errors":{"tanggal_kembali":["Tanggal kembali harus sama dengan atau setelah tanggal pinjam."]}}
+200 PATCH /api/loans/1 | Pengembalian buku | {"id":1,"book_id":2,"user_id":1,"tanggal_pinjam":"2026-11-15","tanggal_kembali":"2026-11-20","status":"Dikembalikan","created_at":"2026-11-27T04:04:40.000000Z","updated_at":"2026-11-27T04:04:40.000000Z"}
+409 DELETE /api/books/2 | Konflik hapus buku berelasi | {"message":"Buku masih tercatat dalam peminjaman."}
+OK Sampul tetap ada ketika penghapusan buku ditolak.
+200 DELETE /api/loans/1 | Hapus peminjaman | {"message":"Peminjaman berhasil dihapus"}
+404 GET /api/loans/1 | Pinjaman telah terhapus | {"message":"No query results for model [App\\Models\\Loan] 1"}
+200 DELETE /api/books/2 | Hapus data beserta file | {"message":"Buku berhasil dihapus"}
+OK File terhapus bersama data.
+404 GET /api/books/2 | Data telah terhapus | {"message":"No query results for model [App\\Models\\Book] 2"}
+404 GET /api/books/2/cover | File telah terhapus | {"message":"No query results for model [App\\Models\\Book] 2"}
+204 OPTIONS /api/books | Preflight CORS | "http:\/\/localhost:5173"
+200 POST /api/auth/logout | Logout Budi | {"message":"Logout berhasil"}
+401 GET /api/auth/me | Token lama ditolak | {"message":"Unauthenticated."}
+200 GET /api/auth/me | Token Andi tetap berlaku | {"id":2,"name":"Andi Praktikum","email":"andi@example.test"}
+VERIFIKASI SELESAI
